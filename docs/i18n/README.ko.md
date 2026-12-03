@@ -31,8 +31,8 @@ Tidemark는 AI 코딩 도우미의 사용량을 보여 주는 macOS 메뉴 막�
 ## 설치
 
 ```sh
-git clone https://github.com/YOUR_GITHUB_USERNAME/tidemark.git
-cd tidemark
+git clone https://github.com/Zeye430/Tidemark.git
+cd Tidemark
 ./scripts/install.sh
 ```
 

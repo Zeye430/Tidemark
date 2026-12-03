@@ -33,8 +33,8 @@ Tidemark 是一個 macOS 選單列 App，用來查看 AI 程式設計助理的�
 ## 安裝
 
 ```sh
-git clone https://github.com/YOUR_GITHUB_USERNAME/tidemark.git
-cd tidemark
+git clone https://github.com/Zeye430/Tidemark.git
+cd Tidemark
 ./scripts/install.sh
 ```
 

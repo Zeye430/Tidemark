@@ -29,8 +29,8 @@ Tidemark is a macOS menu bar app that shows how much your AI coding assistants a
 ## Install
 
 ```sh
-git clone https://github.com/YOUR_GITHUB_USERNAME/tidemark.git
-cd tidemark
+git clone https://github.com/Zeye430/Tidemark.git
+cd Tidemark
 ./scripts/install.sh
 ```
 

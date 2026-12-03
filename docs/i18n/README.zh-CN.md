@@ -33,8 +33,8 @@ Tidemark 是一个 macOS 菜单栏应用，用来查看 AI 编程助手的用量
 ## 安装
 
 ```sh
-git clone https://github.com/YOUR_GITHUB_USERNAME/tidemark.git
-cd tidemark
+git clone https://github.com/Zeye430/Tidemark.git
+cd Tidemark
 ./scripts/install.sh
 ```
 

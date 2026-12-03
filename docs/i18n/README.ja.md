@@ -31,8 +31,8 @@ Tidemark は、AI コーディングアシスタントの利用状況を表示�
 ## インストール
 
 ```sh
-git clone https://github.com/YOUR_GITHUB_USERNAME/tidemark.git
-cd tidemark
+git clone https://github.com/Zeye430/Tidemark.git
+cd Tidemark
 ./scripts/install.sh
 ```
 

@@ -31,8 +31,8 @@ Tidemark é um app da barra de menus do macOS que mostra quanto você está usan
 ## Instalação
 
 ```sh
-git clone https://github.com/YOUR_GITHUB_USERNAME/tidemark.git
-cd tidemark
+git clone https://github.com/Zeye430/Tidemark.git
+cd Tidemark
 ./scripts/install.sh
 ```
 

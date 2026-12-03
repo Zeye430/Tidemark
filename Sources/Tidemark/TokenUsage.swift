@@ -196,10 +196,8 @@ enum UsageScanner {
     }
 
     static var sources: [Source] {
-        let env = ProcessInfo.processInfo.environment
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let claude = env["CLAUDE_CONFIG_DIR"].map { URL(fileURLWithPath: $0) } ?? home.appending(path: ".claude")
-        let codex = env["CODEX_HOME"].map { URL(fileURLWithPath: $0) } ?? home.appending(path: ".codex")
+        let claude = claudeHome
+        let codex = codexHome
         let gemini = geminiHome
         return [
             Source(provider: .claude, root: claude.appending(path: "projects")),
@@ -223,9 +221,13 @@ enum UsageScanner {
             .map { gemini.appending(path: $0) }
     }
 
-    static var geminiHome: URL {
-        ProcessInfo.processInfo.environment["GEMINI_HOME"].map { URL(fileURLWithPath: $0) }
-            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: ".gemini")
+    static var claudeHome: URL { home("CLAUDE_CONFIG_DIR", default: ".claude") }
+    static var codexHome: URL { home("CODEX_HOME", default: ".codex") }
+    static var geminiHome: URL { home("GEMINI_HOME", default: ".gemini") }
+
+    private static func home(_ variable: String, default folder: String) -> URL {
+        ProcessInfo.processInfo.environment[variable].map { URL(fileURLWithPath: $0) }
+            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: folder)
     }
 
     /// Conversation id → the first workspace folder the conversation was opened in,

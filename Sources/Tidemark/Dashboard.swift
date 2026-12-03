@@ -353,10 +353,18 @@ final class Dashboard: ObservableObject {
     }
 
     private func post(_ event: SessionEvent, finished: Bool) {
+        let provider = event.provider, id = event.id
+        Task {
+            let title = await Task.detached(priority: .utility) { SessionTitle.find(provider: provider, id: id) }.value
+            deliver(event, finished: finished, conversation: title)
+        }
+    }
+
+    private func deliver(_ event: SessionEvent, finished: Bool, conversation: String?) {
         let content = UNMutableNotificationContent()
         content.title = "\(event.provider.title) · \(finished ? Phase.ready.title : event.title)"
         let project = event.cwd.isEmpty ? event.provider.title : URL(fileURLWithPath: event.cwd).lastPathComponent
-        content.body = project + " · " + event.id.prefix(8)
+        content.body = [project, conversation].compactMap { $0 }.joined(separator: " · ")
         content.sound = nil
         content.userInfo = ["session": event.key]
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)

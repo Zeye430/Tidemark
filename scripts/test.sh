@@ -10,7 +10,7 @@ src=Sources/Tidemark
 
 swiftc -parse-as-library -o "$work/usage" \
     "$src/Events.swift" "$src/Hook.swift" "$src/TokenUsage.swift" "$src/AntigravityQuota.swift" \
-    "$src/Localization.swift" Tests/UsageTests.swift
+    "$src/Localization.swift" "$src/SessionTitle.swift" Tests/UsageTests.swift
 "$work/usage" "$work/usage-data"
 
 swiftc -parse-as-library -o "$work/history" "$src/Events.swift" "$src/Localization.swift" Tests/HistoryTests.swift

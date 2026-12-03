@@ -216,6 +216,56 @@ import Foundation
         Hook.prune(now: now)
         precondition(!FileManager.default.fileExists(atPath: stale.path))
 
-        print("PASS: dedupe, subagents, Antigravity workspaces and quota, 1h cache writes, Codex records and cumulative totals, incremental append, rewrite, pricing, partial quota, pruning")
+        // Conversation titles for notifications.
+        let titled = root.appending(path: "claude/projects/-titles")
+        func user(_ content: Any, meta: Bool = false) -> [String: Any] {
+            ["type": "user", "isMeta": meta, "message": ["role": "user", "content": content]]
+        }
+        try write(titled.appending(path: "renamed.jsonl"), [
+            user("hello there friend"),
+            ["type": "ai-title", "aiTitle": "Generated name"],
+            ["type": "custom-title", "customTitle": "Name I chose"],
+            ["type": "ai-title", "aiTitle": "Later generated name"],
+        ])
+        precondition(SessionTitle.find(provider: .claude, id: "renamed") == "Name I chose")
+        try write(titled.appending(path: "generated.jsonl"), [
+            ["type": "ai-title", "aiTitle": "First name"], ["type": "ai-title", "aiTitle": "  Fix\nnotifications  "],
+        ])
+        precondition(SessionTitle.find(provider: .claude, id: "generated") == "Fix notifications")
+        try write(titled.appending(path: "untitled.jsonl"), [
+            user("<local-command-caveat>Caveat</local-command-caveat>"),
+            user("<command-name>/usage</command-name>\n<command-message>usage</command-message>"),
+            user("internal note", meta: true),
+            user("hi"),
+            user([["type": "tool_result", "content": "output"]]),
+            user([["type": "text", "text": "<ide_opened_file>The user opened a.swift</ide_opened_file>"],
+                  ["type": "text", "text": "<system-reminder>x</system-reminder>Please review\n the <pasted_content id=\"1\">diff</pasted_content>"]]),
+        ])
+        precondition(SessionTitle.find(provider: .claude, id: "untitled") == "Please review the diff",
+                     "\(SessionTitle.find(provider: .claude, id: "untitled") ?? "nil")")
+        try write(titled.appending(path: "commands-only.jsonl"), [user("<command-name>/usage</command-name>")])
+        precondition(SessionTitle.find(provider: .claude, id: "commands-only") == nil)
+        precondition(SessionTitle.find(provider: .claude, id: "missing") == nil)
+        precondition(SessionTitle.find(provider: .claude, id: "../renamed") == nil)
+
+        // Large transcripts: only the first and last megabyte are read.
+        let padding = String(repeating: "x", count: 1_000)
+        let filler = (0..<3_000).map { ["type": "progress", "pad": "\($0)" + padding] as [String: Any] }
+        try write(titled.appending(path: "large.jsonl"), [["type": "ai-title", "aiTitle": "Early title"]] + filler)
+        precondition(SessionTitle.find(provider: .claude, id: "large") == "Early title")
+        try write(titled.appending(path: "large.jsonl"), [["type": "custom-title", "customTitle": "Late rename"]], append: true)
+        precondition(SessionTitle.find(provider: .claude, id: "large") == "Late rename")
+
+        precondition(SessionTitle.clean(String(repeating: "a", count: 50))! == String(repeating: "a", count: 39) + "…")
+        try write(root.appending(path: "codex/session_index.jsonl"), [
+            ["id": "thread-1", "thread_name": "First idea"],
+            ["id": "thread-2", "thread_name": "Other thread"],
+            ["id": "thread-1", "thread_name": "Renamed thread"],
+        ])
+        precondition(SessionTitle.find(provider: .codex, id: "thread-1") == "Renamed thread")
+        precondition(SessionTitle.find(provider: .codex, id: "thread-3") == nil)
+        precondition(SessionTitle.find(provider: .gemini, id: "thread-1") == nil)
+
+        print("PASS: dedupe, subagents, Antigravity workspaces and quota, 1h cache writes, Codex records and cumulative totals, incremental append, rewrite, pricing, partial quota, pruning, conversation titles")
     }
 }

@@ -100,9 +100,9 @@ import Foundation
                      "claude today \(claude)")
         let opus = Pricing.builtIn["claude-opus-5-5"]!
         // Typed in steps: older compilers time out inferring the one-line form.
-        let opusUSD: Double = 10 * 4 + 100 * 20 + 600 * 5 + 400 * 8 + 5000 * 0.2
-        let otherUSD: Double = 1 * 0.1 + 9 * 0.5
-        let expected = (opusUSD + otherUSD) / 1e6
+        let opusUSD: [Double] = [10 * 4, 100 * 20, 600 * 5, 400 * 8, 5000 * 0.2]
+        let otherUSD: [Double] = [1 * 0.1, 9 * 0.5]
+        let expected = (opusUSD + otherUSD).reduce(0, +) / 1e6
         precondition(abs(summary.providers[.claude]!.cost - expected) < 1e-9)
         precondition(opus.cost(TokenCounts(output: 1_000_000)) == 20)
         precondition(summary.sessions["claude:11111111-1111-1111-1111-111111111111"] == 6110 + 10)

@@ -282,8 +282,7 @@ final class Dashboard: ObservableObject {
             let show = history.apply(event)
             changed = changed || show
             if show && notify && now.timeIntervalSince(event.at) < 60 {
-                // A turn has ended even when background tasks are still running.
-                let finished = event.event == "Stop" && (event.phase == .ready || event.phase == .background)
+                let finished = event.endsTurn
                 if finished { sound.play() }
                 if notifications { post(event, finished: finished) }
             }

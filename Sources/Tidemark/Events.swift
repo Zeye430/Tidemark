@@ -65,6 +65,7 @@ struct SessionEvent: Codable, Equatable {
 
     var key: String { "\(provider.rawValue):\(id)" }
     var title: String { failure?.title ?? phase.title }
+    var endsTurn: Bool { event == "Stop" && (phase == .ready || phase == .background) }
 
     static func read(_ payload: [String: Any], provider: Provider, at: Date = .now) -> Self? {
         guard let id = payload["session_id"] as? String, !id.isEmpty,
@@ -124,12 +125,13 @@ struct SessionHistory {
         if event.phase == .closed, let previous, [.ready, .failed].contains(previous.event.phase) {
             return false
         }
-        if event.phase == .ready, let previous,
+        // A turn has ended even when background tasks are still running.
+        if event.endsTurn, let previous,
            (event.turn != nil && event.turn == previous.completedTurn) ||
-            (event.turn == nil && previous.event.phase == .ready) { return false }
-        let completedTurn = event.phase == .ready ? event.turn : previous?.completedTurn
+            (event.turn == nil && previous.event.endsTurn) { return false }
+        let completedTurn = event.endsTurn ? event.turn : previous?.completedTurn
         sessions[event.key] = Session(event: event, completedTurn: completedTurn)
-        return event.phase == .ready || (event.phase == .failed && previous?.event.phase != .failed)
+        return event.endsTurn || (event.phase == .failed && previous?.event.phase != .failed)
     }
 }
 

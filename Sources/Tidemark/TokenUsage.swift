@@ -591,17 +591,17 @@ enum UsageRange: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .today: L("今日")
-        case .week: L("7 天")
-        case .month: L("30 天")
+        case .today: L("Today")
+        case .week: L("7d")
+        case .month: L("30d")
         }
     }
 
     var heroTitle: String {
         switch self {
-        case .today: L("今日 Token")
-        case .week: L("7 天 Token")
-        case .month: L("30 天 Token")
+        case .today: L("Tokens today")
+        case .week: L("Tokens, last 7 days")
+        case .month: L("Tokens, last 30 days")
         }
     }
 }

@@ -76,21 +76,21 @@ enum Format {
 
     static func ago(_ date: Date, now: Date) -> String {
         let seconds = max(0, Int(now.timeIntervalSince(date)))
-        if seconds < 10 { return L("刚刚") }
-        if seconds < 60 { return L("%d 秒", seconds) }
-        if seconds < 3600 { return L("%d 分", seconds / 60) }
-        if seconds < 86_400 { return L("%d 小时", seconds / 3600) }
-        return L("%d 天", seconds / 86_400)
+        if seconds < 10 { return L("just now") }
+        if seconds < 60 { return L("%ds", seconds) }
+        if seconds < 3600 { return L("%dm", seconds / 60) }
+        if seconds < 86_400 { return L("%dh", seconds / 3600) }
+        return L("%dd", seconds / 86_400)
     }
 
     static func countdown(to date: Date, now: Date) -> String {
         let minutes = max(1, Int(ceil(date.timeIntervalSince(now) / 60)))
         if minutes >= 1440 {
             let hours = minutes % 1440 / 60
-            return hours == 0 ? L("%d 天", minutes / 1440) : L("%d 天 %d 小时", minutes / 1440, hours)
+            return hours == 0 ? L("%dd", minutes / 1440) : L("%dd %dh", minutes / 1440, hours)
         }
-        if minutes >= 60 { return L("%d 小时 %d 分", minutes / 60, minutes % 60) }
-        return L("%d 分钟", minutes)
+        if minutes >= 60 { return L("%dh %dm", minutes / 60, minutes % 60) }
+        return L("%d min", minutes)
     }
 }
 
@@ -159,8 +159,8 @@ struct Panel: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(dashboard.notifications ? palette.accent : palette.secondary)
-            .help(dashboard.notifications ? L("关闭回复完成通知") : L("开启回复完成通知"))
-            .accessibilityLabel(dashboard.notifications ? L("关闭通知") : L("开启通知"))
+            .help(dashboard.notifications ? L("Stop reply notifications") : L("Notify when a reply finishes"))
+            .accessibilityLabel(dashboard.notifications ? L("Turn off notifications") : L("Turn on notifications"))
             settingsMenu
         }
     }
@@ -201,26 +201,26 @@ struct Panel: View {
 
     private var settingsMenuButton: some View {
         Menu {
-            Picker(L("外观"), selection: $dashboard.appearance) {
+            Picker(L("Appearance"), selection: $dashboard.appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            Picker(L("语言"), selection: $dashboard.language) {
+            Picker(L("Language"), selection: $dashboard.language) {
                 ForEach(Language.allCases, id: \.self) { Text($0.nativeName).tag($0) }
             }
-            Picker(L("回复完成提示音"), selection: Binding(get: { dashboard.sound }, set: { dashboard.choose($0) })) {
+            Picker(L("Reply sound"), selection: Binding(get: { dashboard.sound }, set: { dashboard.choose($0) })) {
                 ForEach(CompletionSound.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             Divider()
-            Toggle(L("开机时自动启动"), isOn: Binding(get: { dashboard.launchAtLogin },
+            Toggle(L("Open at login"), isOn: Binding(get: { dashboard.launchAtLogin },
                                                set: { _ in dashboard.toggleLaunchAtLogin() }))
             Divider()
-            Button(L("立即刷新")) {
+            Button(L("Refresh now")) {
                 dashboard.refresh(manual: true)
                 dashboard.scanUsage()
             }
-            Button(L("打开数据目录")) { dashboard.openDataFolder() }
+            Button(L("Open data folder")) { dashboard.openDataFolder() }
             Divider()
-            Button(L("退出 %@", AppInfo.name)) { NSApplication.shared.terminate(nil) }
+            Button(L("Quit %@", AppInfo.name)) { NSApplication.shared.terminate(nil) }
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 13))
@@ -229,8 +229,8 @@ struct Panel: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(L("设置"))
-        .accessibilityLabel(L("设置"))
+        .help(L("Settings"))
+        .accessibilityLabel(L("Settings"))
     }
 
     // MARK: Token totals
@@ -251,13 +251,13 @@ struct Panel: View {
                         .font(.system(size: 13)).foregroundStyle(palette.secondary)
                     Spacer()
                     if counts.requests > 0 {
-                        Text(L("%d 次请求", counts.requests)).font(.system(size: 12)).foregroundStyle(palette.secondary)
+                        Text(L("%d requests", counts.requests)).font(.system(size: 12)).foregroundStyle(palette.secondary)
                     }
                 }
                 if !dashboard.usageReady {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text(L("正在读取本机会话记录…")).font(.system(size: 13)).foregroundStyle(palette.secondary)
+                        Text(L("Reading local session logs…")).font(.system(size: 13)).foregroundStyle(palette.secondary)
                     }
                     .frame(height: 46)
                 } else {
@@ -287,14 +287,14 @@ struct Panel: View {
         let previous = usage.previous.counts.total
         guard previous > 0 else { return nil }
         let ratio = Double(usage.total.counts.total) / Double(previous) - 1
-        let label = dashboard.usageRange == .today ? L("较昨日") : L("较上一周期")
+        let label = dashboard.usageRange == .today ? L("vs. yesterday") : L("vs. previous")
         let arrow = ratio >= 0 ? "▲" : "▼"
         return "\(label) \(arrow)\(Int((abs(ratio) * 100).rounded()))%"
     }
 
     private func costNote(_ total: UsageTotal) -> String {
-        guard total.unpriced > 0 else { return L("费用按 API 列表价估算，订阅实际不按此计费") }
-        return L("按 API 列表价估算") + " · " + L("%@ 未计价", Format.tokens(total.unpriced))
+        guard total.unpriced > 0 else { return L("Cost at API list prices; subscriptions aren’t billed this way") }
+        return L("At API list prices") + " · " + L("%@ unpriced", Format.tokens(total.unpriced))
     }
 
     private func breakdownBar(_ counts: TokenCounts) -> some View {
@@ -320,12 +320,12 @@ struct Panel: View {
     private func breakdownLegend(_ counts: TokenCounts) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 7) {
             GridRow {
-                legendItem(L("缓存读取"), counts.cacheRead, swatch: palette.cacheRead)
-                legendItem(L("缓存写入"), counts.cacheWrite, swatch: palette.accent)
+                legendItem(L("Cache read"), counts.cacheRead, swatch: palette.cacheRead)
+                legendItem(L("Cache write"), counts.cacheWrite, swatch: palette.accent)
             }
             GridRow {
-                legendItem(L("输出"), counts.output, swatch: palette.text)
-                legendItem(L("输入"), counts.input, swatch: palette.secondary)
+                legendItem(L("Output"), counts.output, swatch: palette.text)
+                legendItem(L("Input"), counts.input, swatch: palette.secondary)
             }
         }
     }
@@ -350,9 +350,9 @@ struct Panel: View {
         return card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(L("今日各家占比")).font(.system(size: 13)).foregroundStyle(palette.secondary)
+                    Text(L("Today’s share")).font(.system(size: 13)).foregroundStyle(palette.secondary)
                     Spacer()
-                    Text(L("按 token 数")).font(.system(size: 11)).foregroundStyle(palette.secondary)
+                    Text(L("by tokens")).font(.system(size: 11)).foregroundStyle(palette.secondary)
                 }
                 GeometryReader { proxy in
                     HStack(spacing: 1.5) {
@@ -390,7 +390,7 @@ struct Panel: View {
                 Text(provider.title).foregroundStyle(palette.text)
             }
             .gridColumnAlignment(.leading)
-            Text(value > 0 ? Format.tokens(value) : L("无活动"))
+            Text(value > 0 ? Format.tokens(value) : L("No activity"))
                 .foregroundStyle(value > 0 ? palette.text : palette.secondary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
             Text(percent).fontWeight(.semibold).frame(width: 40, alignment: .trailing)
@@ -403,7 +403,7 @@ struct Panel: View {
 
     private func costLabel(_ total: UsageTotal) -> String {
         if total.cost > 0 { return "≈ " + Format.cost(total.cost) }
-        return total.unpriced > 0 ? L("未计价") : ""
+        return total.unpriced > 0 ? L("Unpriced") : ""
     }
 
     // MARK: Trend
@@ -416,7 +416,7 @@ struct Panel: View {
         return card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(L("最近 %d 天", days.count)).font(.system(size: 13)).foregroundStyle(palette.secondary)
+                    Text(L("Last %d days", days.count)).font(.system(size: 13)).foregroundStyle(palette.secondary)
                     Spacer()
                     Text(Format.tokens(total) + (cost > 0 ? " · ≈ " + Format.cost(cost) : ""))
                         .font(.system(size: 12)).monospacedDigit()
@@ -480,7 +480,7 @@ struct Panel: View {
     }
 
     private func dayLabel(_ key: String, index: Int, count: Int) -> String {
-        if index == count - 1 { return L("今天") }
+        if index == count - 1 { return L("Today") }
         guard let date = Self.dayParser.date(from: key) else { return "" }
         if count <= 10 {
             return Localization.weekday(date)
@@ -506,7 +506,7 @@ struct Panel: View {
                 HStack(spacing: 5) {
                     Circle().fill(palette.color(provider)).frame(width: 7, height: 7)
                     Text(provider.shortTitle).foregroundStyle(palette.text)
-                    Text(total > 0 ? Format.tokens(total) : L("无活动")).foregroundStyle(palette.secondary).monospacedDigit()
+                    Text(total > 0 ? Format.tokens(total) : L("No activity")).foregroundStyle(palette.secondary).monospacedDigit()
                 }
             }
         }
@@ -519,7 +519,7 @@ struct Panel: View {
         card {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(L("订阅额度 · 剩余")).font(.system(size: 13)).foregroundStyle(palette.secondary)
+                    Text(L("Plan limits · remaining")).font(.system(size: 13)).foregroundStyle(palette.secondary)
                     Spacer()
                     if !dashboard.demo {
                         Button { dashboard.refresh(manual: true) } label: {
@@ -529,8 +529,8 @@ struct Panel: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(palette.secondary)
                         .disabled(dashboard.refreshingAnyQuota)
-                        .help(L("刷新各家的订阅额度"))
-                        .accessibilityLabel(L("刷新额度"))
+                        .help(L("Refresh plan limits"))
+                        .accessibilityLabel(L("Refresh limits"))
                     }
                 }
                 .padding(.top, 12)
@@ -561,16 +561,16 @@ struct Panel: View {
                 Spacer()
                 Text(quotaStatus(provider, quota: quota ?? other)).font(.system(size: 11)).foregroundStyle(palette.secondary)
             }
-            if other != nil { groupCaption(L("Gemini 模型")) }
+            if other != nil { groupCaption(L("Gemini models")) }
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 7) {
-                meter(L("5 小时"), quota?.fiveHour)
-                meter(L("每周"), quota?.week)
+                meter(L("5 hours"), quota?.fiveHour)
+                meter(L("Weekly"), quota?.week)
             }
             if let other {
-                groupCaption(L("Claude 与 GPT 模型")).padding(.top, 2)
+                groupCaption(L("Claude and GPT models")).padding(.top, 2)
                 Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 7) {
-                    meter(L("5 小时"), other.fiveHour)
-                    meter(L("每周"), other.week)
+                    meter(L("5 hours"), other.fiveHour)
+                    meter(L("Weekly"), other.week)
                 }
             }
             if let error {
@@ -587,13 +587,13 @@ struct Panel: View {
     private func quotaStatus(_ provider: Provider, quota: Quota?) -> String {
         if let quota {
             return dashboard.now.timeIntervalSince(quota.observedAt) < 10
-                ? L("刚刚更新") : L("%@前更新", Format.ago(quota.observedAt, now: dashboard.now))
+                ? L("updated just now") : L("updated %@ ago", Format.ago(quota.observedAt, now: dashboard.now))
         }
-        if provider == .claude, dashboard.refreshingClaude { return L("读取中…") }
-        if provider == .codex, dashboard.refreshing { return L("读取中…") }
-        if provider == .gemini, dashboard.refreshingAntigravity { return L("读取中…") }
-        if provider == .claude, dashboard.claudeEventsReceived { return L("会话已接通") }
-        return L("等待额度数据")
+        if provider == .claude, dashboard.refreshingClaude { return L("Loading…") }
+        if provider == .codex, dashboard.refreshing { return L("Loading…") }
+        if provider == .gemini, dashboard.refreshingAntigravity { return L("Loading…") }
+        if provider == .claude, dashboard.claudeEventsReceived { return L("Session connected") }
+        return L("Waiting for data")
     }
 
     private func meter(_ title: String, _ window: QuotaWindow?) -> some View {
@@ -624,7 +624,7 @@ struct Panel: View {
                 .minimumScaleFactor(0.85)
                 .frame(width: 88, alignment: .trailing)
                 .help(window?.resetsAt.map {
-                    L("重置时间 %@", $0.formatted(.dateTime.month().day().hour().minute().locale(Localization.language.locale)))
+                    L("Resets %@", $0.formatted(.dateTime.month().day().hour().minute().locale(Localization.language.locale)))
                 } ?? "")
         }
         .accessibilityElement(children: .combine)
@@ -632,9 +632,9 @@ struct Panel: View {
 
     private func resetText(_ window: QuotaWindow?) -> String {
         guard let window else { return "" }
-        if window.used == 0 { return L("未使用") }
+        if window.used == 0 { return L("Unused") }
         guard let reset = window.resetsAt else { return "" }
-        return reset > dashboard.now ? Format.countdown(to: reset, now: dashboard.now) : L("等待刷新")
+        return reset > dashboard.now ? Format.countdown(to: reset, now: dashboard.now) : L("Awaiting refresh")
     }
 
     // MARK: Sessions
@@ -643,21 +643,21 @@ struct Panel: View {
         card {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(L("会话")).font(.system(size: 13)).foregroundStyle(palette.secondary)
+                    Text(L("Sessions")).font(.system(size: 13)).foregroundStyle(palette.secondary)
                     Spacer()
                     if dashboard.attentionCount > 0 {
-                        Text(L("%d 个待处理", dashboard.attentionCount))
+                        Text(L("Needs attention: %d", dashboard.attentionCount))
                             .font(.system(size: 12, weight: .semibold)).foregroundStyle(palette.warningText)
                     } else if !dashboard.sessions.isEmpty {
-                        Text(L("最近 24 小时")).font(.system(size: 11)).foregroundStyle(palette.secondary)
+                        Text(L("Last 24 hours")).font(.system(size: 11)).foregroundStyle(palette.secondary)
                     }
                 }
                 .padding(.top, 12)
                 .padding(.bottom, 4)
                 if dashboard.sessions.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(L("还没有会话")).font(.system(size: 13, weight: .medium))
-                        Text(L("接入 hooks 后，在 Claude Code 或 Codex 里发一条消息。"))
+                        Text(L("No sessions yet")).font(.system(size: 13, weight: .medium))
+                        Text(L("After connecting hooks, send a message in Claude Code or Codex."))
                             .font(.system(size: 12)).foregroundStyle(palette.secondary)
                     }
                     .padding(.vertical, 12)
@@ -708,10 +708,10 @@ struct Panel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(codex ? L("打开 Codex 会话") : L("复制 claude --resume 命令"))
+        .help(codex ? L("Open Codex session") : L("Copy claude --resume command"))
         .accessibilityLabel(([session.project] + detail).joined(separator: ", "))
         .contextMenu {
-            Button(L("复制恢复命令")) { dashboard.copyResume(session) }
+            Button(L("Copy resume command")) { dashboard.copyResume(session) }
         }
     }
 
@@ -736,7 +736,7 @@ struct Panel: View {
             if dashboard.scanningUsage && !dashboard.usageReady {
                 ProgressView().controlSize(.mini)
             }
-            Text(dashboard.feedback ?? (dashboard.demo ? L("演示数据") : L("数据只在本机读取，不会上传")))
+            Text(dashboard.feedback ?? (dashboard.demo ? L("Demo data") : L("Data is read on this Mac only, never uploaded")))
                 .lineLimit(1)
             Spacer()
         }

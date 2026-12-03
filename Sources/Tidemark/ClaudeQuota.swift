@@ -6,10 +6,10 @@ enum ClaudeQuota {
 
         var errorDescription: String? {
             switch self {
-            case .helperMissing: L("未找到 Claude 额度读取脚本")
-            case .clientMissing: L("未找到 %@ CLI", "Claude Code")
-            case .untrustedDirectory: L("Claude 需要信任工作区，请在终端运行一次 Claude 以同步额度")
-            case .unavailable: L("无法读取 Claude 额度，请重试或运行 /usage")
+            case .helperMissing: L("Claude usage helper not found")
+            case .clientMissing: L("%@ CLI not found", "Claude Code")
+            case .untrustedDirectory: L("Claude needs workspace trust. Run Claude in a terminal once to sync usage.")
+            case .unavailable: L("Couldn’t read Claude usage. Retry or run /usage.")
             }
         }
     }

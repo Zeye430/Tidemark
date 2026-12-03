@@ -20,14 +20,14 @@ enum Phase: String, Codable {
 
     var title: String {
         switch self {
-        case .idle: L("空闲")
-        case .working: L("运行中")
-        case .background: L("后台运行中")
-        case .approval: L("等你审批")
-        case .ready: L("回复完成")
-        case .failed: L("运行失败")
-        case .interrupted: L("已中断")
-        case .closed: L("会话已关闭")
+        case .idle: L("Idle")
+        case .working: L("Working")
+        case .background: L("Running in background")
+        case .approval: L("Needs approval")
+        case .ready: L("Reply ready")
+        case .failed: L("Failed")
+        case .interrupted: L("Interrupted")
+        case .closed: L("Closed")
         }
     }
 
@@ -47,8 +47,8 @@ enum SessionFailure: String, Codable {
 
     var title: String {
         switch self {
-        case .rateLimit: L("已达额度上限")
-        case .authentication: L("登录验证失败")
+        case .rateLimit: L("Usage limit reached")
+        case .authentication: L("Sign-in failed")
         }
     }
 }
@@ -217,9 +217,9 @@ enum Appearance: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .system: L("跟随系统")
-        case .light: L("浅色")
-        case .dark: L("深色")
+        case .system: L("System")
+        case .light: L("Light")
+        case .dark: L("Dark")
         }
     }
 }

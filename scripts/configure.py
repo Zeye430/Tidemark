@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Connect or disconnect Tidemark hooks while preserving other handlers."""
+"""Connect or disconnect Tidemark hooks for Claude Code and Codex, keeping other handlers intact."""
 import argparse
 import json
 import os
@@ -21,7 +21,7 @@ def read_object(path):
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
-        raise ValueError(f"{path} 顶层必须是 JSON 对象")
+        raise ValueError(f"{path}: the top level must be a JSON object")
     return data
 
 
@@ -32,7 +32,7 @@ def write_object(path, data, before):
         with tempfile.NamedTemporaryFile(prefix=path.name + ".tidemark-backup-",
                                          dir=path.parent, delete=False) as backup:
             backup.write(before)
-        print(f"备份 {backup.name}")
+        print(f"Backed up {backup.name}")
 
     with tempfile.NamedTemporaryFile(prefix="." + path.name, dir=path.parent,
                                      mode="w", encoding="utf-8", delete=False) as draft:
@@ -45,7 +45,7 @@ def write_object(path, data, before):
             os.fsync(draft.fileno())
             current = path.read_bytes() if path.exists() else None
             if current != before:
-                raise ValueError(f"{path} 在读取后发生了变化，请重试")
+                raise ValueError(f"{path} changed while it was being updated; try again")
             os.replace(draft_path, path)
         finally:
             draft_path.unlink(missing_ok=True)
@@ -71,16 +71,16 @@ def prepare(path, provider, binary, install, include_status):
     original = json.loads(json.dumps(data))
     hooks = data.get("hooks", {})
     if not isinstance(hooks, dict):
-        raise ValueError(f"{path} 的 hooks 必须是对象")
+        raise ValueError(f"{path}: hooks must be an object")
     command = f"{shlex.quote(str(binary))} --hook {provider}"
     for event in EVENTS[provider]:
         groups = hooks.get(event, [])
         if not isinstance(groups, list):
-            raise ValueError(f"{path} 的 hooks.{event} 必须是数组")
+            raise ValueError(f"{path}: hooks.{event} must be an array")
         remaining = []
         for group in groups:
             if not isinstance(group, dict) or not isinstance(group.get("hooks"), list):
-                raise ValueError(f"{path} 的 hooks.{event} 包含未知结构")
+                raise ValueError(f"{path}: hooks.{event} has an unexpected shape")
             handlers = group["hooks"]
             kept = [handler for handler in handlers if not (
                 isinstance(handler, dict) and owned_command(handler.get("command"), "--hook")
@@ -106,7 +106,7 @@ def prepare(path, provider, binary, install, include_status):
             not isinstance(previous, dict) or previous.get("type") != "command"
             or not isinstance(previous.get("command"), str)
         ):
-            raise ValueError(f"{path} 的 statusLine 有未知结构")
+            raise ValueError(f"{path}: statusLine has an unexpected shape")
         if previous and owned_command(previous["command"], "--claude-status"):
             wrapped = shlex.split(previous["command"])
             previous = {**previous, "command": wrapped[2]} if len(wrapped) == 3 else None
@@ -124,19 +124,27 @@ def prepare(path, provider, binary, install, include_status):
     return path, data, before, data != original
 
 
+def default_app():
+    """The installed app, else the one scripts/build-app.sh produced."""
+    candidates = [Path("/Applications/Tidemark.app"), Path.home() / "Applications/Tidemark.app",
+                  Path(__file__).resolve().parents[1] / "build/Tidemark.app"]
+    return next((path for path in candidates if path.exists()), candidates[0])
+
+
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("connect", "disconnect"))
-    parser.add_argument("--app", type=Path)
-    parser.add_argument("--provider", choices=tuple(EVENTS), action="append")
-    parser.add_argument("--project", type=Path, help="只为指定目录配置 hooks，默认使用用户级配置")
+    parser.add_argument("--app", type=Path, help="path to Tidemark.app (default: the installed copy)")
+    parser.add_argument("--provider", choices=tuple(EVENTS), action="append",
+                        help="only this client; repeat for both (default: both)")
+    parser.add_argument("--project", type=Path,
+                        help="write project-level hooks for this folder instead of user-level ones")
     args = parser.parse_args()
     install = args.action == "connect"
-    package = Path(__file__).resolve().parents[1]
-    app = args.app or package.parent / "Tidemark.app"
+    app = args.app or default_app()
     binary = app.absolute() / "Contents/MacOS/Tidemark"
     if install and (app.name != "Tidemark.app" or not os.access(binary, os.X_OK)):
-        parser.error(f"找不到可执行文件 {binary}。请先编译 Tidemark.app 或指定 --app。")
+        parser.error(f"{binary} not found. Build or install Tidemark.app first, or pass --app.")
 
     if args.project:
         project = args.project.resolve(strict=True)
@@ -157,15 +165,13 @@ def main():
     for path, data, before, changed in plans:
         if changed:
             write_object(path, data, before)
-            print(f"已更新 {path}")
+            print(f"Updated {path}")
         else:
-            print(f"无需更新 {path}")
+            print(f"Already up to date: {path}")
     if install and "codex" in providers:
-        print("重新打开 Codex，在 /hooks 查看并信任 Tidemark handlers。")
+        print("Restart Codex, then review and trust the Tidemark handlers in /hooks.")
     if install and "claude" in providers:
-        print("重新打开 Claude Code，完成一轮请求后检查会话。")
-        if args.project is None:
-            print("Claude Code 返回状态栏额度后，面板会显示最新读数。")
+        print("Restart Claude Code; sessions appear in the panel after the next message.")
 
 
 if __name__ == "__main__":

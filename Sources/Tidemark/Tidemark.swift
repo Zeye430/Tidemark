@@ -48,7 +48,7 @@ struct TidemarkApp {
             Localization.language = language
             let dashboard = Dashboard(demo: true)
             dashboard.language = language
-            if arguments.count == 4, let range = UsageRange(rawValue: arguments[3]) { dashboard.usageRange = range }
+            if arguments.count >= 4, let range = UsageRange(rawValue: arguments[3]) { dashboard.usageRange = range }
             let scheme: ColorScheme = arguments.count >= 3 && arguments[2] == "light" ? .light : .dark
             let renderer = ImageRenderer(content: Panel(dashboard: dashboard, scrolls: false).environment(\.colorScheme, scheme))
             renderer.scale = 2

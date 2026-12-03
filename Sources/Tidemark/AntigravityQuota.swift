@@ -15,9 +15,9 @@ enum AntigravityQuota {
 
         var errorDescription: String? {
             switch self {
-            case .missingClient: L("未找到 agy，打开一次 Antigravity 后会自动安装")
-            case .timedOut: L("读取 %@ 额度超时", "Antigravity")
-            case .unavailable(let detail): L("无法读取 %@ 额度，请检查登录和网络", "Antigravity") + (detail.map { " (\($0))" } ?? "")
+            case .missingClient: L("agy not found; opening Antigravity once installs it")
+            case .timedOut: L("%@ limit check timed out", "Antigravity")
+            case .unavailable(let detail): L("Couldn’t read %@ limits; check sign-in and network", "Antigravity") + (detail.map { " (\($0))" } ?? "")
             }
         }
     }

@@ -6,9 +6,9 @@ enum CodexQuota {
 
         var errorDescription: String? {
             switch self {
-            case .missingClient: L("未找到 %@ CLI", "Codex")
-            case .timedOut: L("读取 %@ 额度超时", "Codex")
-            case .unavailable: L("无法读取 %@ 额度，请检查登录和网络", "Codex")
+            case .missingClient: L("%@ CLI not found", "Codex")
+            case .timedOut: L("%@ limit check timed out", "Codex")
+            case .unavailable: L("Couldn’t read %@ limits; check sign-in and network", "Codex")
             }
         }
     }

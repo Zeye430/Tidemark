@@ -241,14 +241,14 @@ final class Dashboard: ObservableObject {
         do {
             if service.status == .enabled { try service.unregister() } else { try service.register() }
         } catch {
-            feedback = L("无法更改登录项：%@", error.localizedDescription)
+            feedback = L("Couldn’t change login item: %@", error.localizedDescription)
         }
         launchAtLogin = service.status == .enabled
         if service.status == .requiresApproval {
-            feedback = L("请在 系统设置 → 通用 → 登录项 中允许 %@", AppInfo.name)
+            feedback = L("Allow %@ in System Settings → General → Login Items", AppInfo.name)
             SMAppService.openSystemSettingsLoginItems()
         } else {
-            feedback = launchAtLogin ? L("已设为开机自启") : L("已取消开机自启")
+            feedback = launchAtLogin ? L("Will open at login") : L("Won’t open at login")
         }
     }
 
@@ -331,25 +331,25 @@ final class Dashboard: ObservableObject {
     func choose(_ sound: CompletionSound) {
         self.sound = sound
         sound.play()
-        feedback = sound == .off ? L("已关闭提示音") : L("提示音：%@", sound.title)
+        feedback = sound == .off ? L("Sound off") : L("Sound: %@", sound.title)
     }
 
     func toggleNotifications() {
         guard !demo else {
-            feedback = L("演示模式的通知设置")
+            feedback = L("Demo notification setting")
             notifications.toggle()
             return
         }
         if notifications {
             notifications = false
-            feedback = L("已关闭通知")
+            feedback = L("Notifications off")
             return
         }
         Task {
             let granted = (try? await UNUserNotificationCenter.current()
                 .requestAuthorization(options: [.alert, .sound])) ?? false
             notifications = granted
-            feedback = granted ? L("已开启通知") : L("请在 系统设置 → 通知 中允许 %@", AppInfo.name)
+            feedback = granted ? L("Notifications on") : L("Allow %@ in System Settings → Notifications", AppInfo.name)
         }
     }
 
@@ -363,13 +363,13 @@ final class Dashboard: ObservableObject {
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { [weak self] error in
             guard error != nil else { return }
-            Task { @MainActor in self?.feedback = L("通知发送失败，请检查通知权限") }
+            Task { @MainActor in self?.feedback = L("Couldn’t send notification; check permissions") }
         }
     }
 
     func open(_ session: Session) {
         guard !demo else {
-            feedback = L("演示会话 · %@", session.project)
+            feedback = L("Demo session · %@", session.project)
             return
         }
         if session.event.provider == .codex, let id = UUID(uuidString: session.event.id),
@@ -380,11 +380,11 @@ final class Dashboard: ObservableObject {
 
     func copyResume(_ session: Session) {
         guard !demo else {
-            feedback = L("演示会话 · %@", session.project)
+            feedback = L("Demo session · %@", session.project)
             return
         }
         guard let id = UUID(uuidString: session.event.id) else {
-            feedback = L("无法生成恢复命令")
+            feedback = L("Couldn’t build the resume command")
             return
         }
         let program = session.event.provider == .codex ? "codex resume" : "claude --resume"
@@ -392,7 +392,7 @@ final class Dashboard: ObservableObject {
         let changeDirectory = path.isEmpty ? "" : "cd '\(path)' && "
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(changeDirectory + "\(program) \(id.uuidString.lowercased())", forType: .string)
-        feedback = L("已复制恢复命令")
+        feedback = L("Resume command copied")
     }
 
     private func makeDemo() {
@@ -478,12 +478,12 @@ enum CompletionSound: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .off: L("关闭")
-        case .glass: L("玻璃")
-        case .ping: L("叮")
-        case .pop: L("啵")
-        case .hero: L("号角")
-        case .submarine: L("潜艇")
+        case .off: L("Off")
+        case .glass: L("Glass")
+        case .ping: L("Ping")
+        case .pop: L("Pop")
+        case .hero: L("Hero")
+        case .submarine: L("Submarine")
         }
     }
 
